@@ -1,31 +1,63 @@
-Phần 1 - Phân tích logic
-1. Sự khác biệt giữa HTTP POST và HTTP PUT
-   POST	PUT
-   Dùng để tạo mới tài nguyên	Dùng để cập nhật tài nguyên đã tồn tại
-   Không idempotent	Có tính idempotent
-   Gửi nhiều lần có thể tạo nhiều dữ liệu	Gửi nhiều lần vẫn cho cùng kết quả
-   Giải thích idempotent
-   POST: gửi lại nhiều lần → có thể tạo nhiều bản ghi mới.
-   PUT: gửi bao nhiêu lần với cùng dữ liệu → kết quả vẫn chỉ là một bản cập nhật.
-2. Tại sao dùng POST cho cả tạo mới và cập nhật gây lỗi?
+1. Vai trò của HTTP Status Codes trong REST API
 
-Trong đoạn code:
+HTTP Status Codes giúp:
 
-@PostMapping
-public ResponseEntity<Customer> createOrUpdateCustomer(...)
+thông báo kết quả request cho client
+giúp frontend/mobile xử lý logic chính xác
+tăng tính chuẩn RESTful API
 
-POST được dùng cho:
+Ví dụ:
 
-tạo mới
-cập nhật
+Status Code	Ý nghĩa
+200 OK	Thành công
+201 Created	Tạo mới thành công
+204 No Content	Xóa thành công
+404 Not Found	Không tìm thấy dữ liệu
+400 Bad Request	Request sai
+500 Internal Server Error	Lỗi server
+2. Vì sao không nên trả về null?
 
-Khi client gửi dữ liệu cập nhật nhưng ID không tìm thấy:
+Ví dụ sai:
 
-customers.add(customer);
+return null;
 
-hệ thống lại tạo bản ghi mới.
+hoặc:
 
+return {};
 Hậu quả:
-Dữ liệu bị trùng lặp
-Người dùng bấm cập nhật nhiều lần có thể sinh nhiều bản ghi
-Sai mục đích của HTTP POST
+Client không biết request thất bại hay thành công
+Khó xử lý lỗi
+Dễ gây crash frontend/mobile
+Không đúng chuẩn REST API
+3. Lợi ích của ResponseEntity
+
+Ví dụ:
+
+return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+
+Client sẽ biết:
+
+dữ liệu không tồn tại
+có thể hiện thông báo lỗi phù hợp
+4. Vì sao cần Jackson Dataformat XML?
+
+Spring Boot mặc định trả JSON.
+
+Muốn hỗ trợ XML cần dependency:
+
+implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
+
+Dependency này giúp:
+
+convert Java Object → XML
+hỗ trợ Content Negotiation
+
+Ví dụ:
+
+Accept: application/json
+
+→ trả JSON
+
+Accept: application/xml
+
+→ trả XML
