@@ -1,33 +1,31 @@
 Phần 1 - Phân tích logic
+1. Sự khác biệt giữa HTTP POST và HTTP PUT
+   POST	PUT
+   Dùng để tạo mới tài nguyên	Dùng để cập nhật tài nguyên đã tồn tại
+   Không idempotent	Có tính idempotent
+   Gửi nhiều lần có thể tạo nhiều dữ liệu	Gửi nhiều lần vẫn cho cùng kết quả
+   Giải thích idempotent
+   POST: gửi lại nhiều lần → có thể tạo nhiều bản ghi mới.
+   PUT: gửi bao nhiêu lần với cùng dữ liệu → kết quả vẫn chỉ là một bản cập nhật.
+2. Tại sao dùng POST cho cả tạo mới và cập nhật gây lỗi?
 
-Nguyên nhân khiến các ứng dụng client không thể phân tích cú pháp dữ liệu là do phương thức:
+Trong đoạn code:
 
-return products.toString();
+@PostMapping
+public ResponseEntity<Customer> createOrUpdateCustomer(...)
 
-đã trả về chuỗi String thông thường, không phải JSON hợp lệ.
+POST được dùng cho:
 
-Vấn đề gốc rễ:
-products là một List<Product>
-Khi gọi toString(), Java chỉ chuyển danh sách thành chuỗi dạng:
-[Product@1ab23cd, Product@4ef56gh]
+tạo mới
+cập nhật
 
-hoặc một chuỗi không có cấu trúc JSON chuẩn.
+Khi client gửi dữ liệu cập nhật nhưng ID không tìm thấy:
 
-Client (frontend/mobile) mong đợi dữ liệu JSON như:
-[
-{
-"id": "HP001",
-"name": "Áo thun Code is Life",
-"price": 199000
-}
-]
+customers.add(customer);
 
-nên không thể parse được dữ liệu trả về.
+hệ thống lại tạo bản ghi mới.
 
-Kết luận:
-
-Lỗi xảy ra vì:
-
-Web Service trả về String
-Không trả về trực tiếp List<Product>
-Spring Boot không thể tự động chuyển đổi dữ liệu sang JSON
+Hậu quả:
+Dữ liệu bị trùng lặp
+Người dùng bấm cập nhật nhiều lần có thể sinh nhiều bản ghi
+Sai mục đích của HTTP POST
